@@ -11,6 +11,8 @@ export enum DomainErrorCode {
   InvalidReferenceKind = "INVALID_REFERENCE_KIND",
   InvalidLedgerEntry = "INVALID_LEDGER_ENTRY",
   UnbalancedLedgerEntry = "UNBALANCED_LEDGER_ENTRY",
+  InvalidInboxMessage = "INVALID_INBOX_MESSAGE",
+  InboxAlreadyProcessed = "INBOX_ALREADY_PROCESSED",
   InvalidOutboxEvent = "INVALID_OUTBOX_EVENT",
   OutboxAlreadyPublished = "OUTBOX_ALREADY_PUBLISHED",
 }
