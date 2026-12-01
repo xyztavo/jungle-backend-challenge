@@ -11,6 +11,8 @@ export enum DomainErrorCode {
   InvalidReferenceKind = "INVALID_REFERENCE_KIND",
   InvalidLedgerEntry = "INVALID_LEDGER_ENTRY",
   UnbalancedLedgerEntry = "UNBALANCED_LEDGER_ENTRY",
+  InvalidOutboxEvent = "INVALID_OUTBOX_EVENT",
+  OutboxAlreadyPublished = "OUTBOX_ALREADY_PUBLISHED",
 }
 
 export class DomainError extends Error {
