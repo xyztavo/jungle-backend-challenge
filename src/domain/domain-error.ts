@@ -5,6 +5,10 @@ export enum DomainErrorCode {
   CurrencyMismatch = "CURRENCY_MISMATCH",
   InsufficientFunds = "INSUFFICIENT_FUNDS",
   InvalidInitialBalance = "INVALID_INITIAL_BALANCE",
+  OpeningIsInternal = "OPENING_IS_INTERNAL",
+  ReferenceRequired = "REFERENCE_REQUIRED",
+  ReferenceNotAllowed = "REFERENCE_NOT_ALLOWED",
+  InvalidReferenceKind = "INVALID_REFERENCE_KIND",
   InvalidLedgerEntry = "INVALID_LEDGER_ENTRY",
   UnbalancedLedgerEntry = "UNBALANCED_LEDGER_ENTRY",
 }
@@ -19,3 +23,9 @@ export class DomainError extends Error {
   }
 }
 
+export class InvalidTransactionStateError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "InvalidTransactionStateError";
+  }
+}
