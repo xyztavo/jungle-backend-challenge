@@ -3,6 +3,10 @@ export enum DomainErrorCode {
   InvalidCurrency = "INVALID_CURRENCY",
   AmountOutOfRange = "AMOUNT_OUT_OF_RANGE",
   CurrencyMismatch = "CURRENCY_MISMATCH",
+  InsufficientFunds = "INSUFFICIENT_FUNDS",
+  InvalidInitialBalance = "INVALID_INITIAL_BALANCE",
+  InvalidLedgerEntry = "INVALID_LEDGER_ENTRY",
+  UnbalancedLedgerEntry = "UNBALANCED_LEDGER_ENTRY",
 }
 
 export class DomainError extends Error {
