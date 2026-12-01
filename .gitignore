@@ -1,0 +1,6 @@
+node_modules/
+dist/
+volume/
+.env
+.env.*
+!.env.example
