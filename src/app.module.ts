@@ -3,6 +3,7 @@ import { UnitOfWork } from "./application/ports";
 import { WageringService } from "./application/wagering.service";
 import { AuthGuard } from "./http/auth.guard";
 import { HealthController } from "./http/health.controller";
+import { MetricsController } from "./http/metrics.controller";
 import { WageringController } from "./http/wagering.controller";
 import { WalletsController } from "./http/wallets.controller";
 import { DatabaseService } from "./infrastructure/database/database.service";
@@ -15,7 +16,7 @@ import { WagerConsumerService } from "./infrastructure/messaging/wager-consumer.
 import { MetricsService } from "./observability/metrics.service";
 
 @Module({
-  controllers: [WalletsController, WageringController, HealthController],
+  controllers: [WalletsController, WageringController, HealthController, MetricsController],
   providers: [
     DatabaseService,
     MetricsService,
