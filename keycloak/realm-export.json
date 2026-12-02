@@ -1,0 +1,117 @@
+{
+  "realm": "jungle",
+  "enabled": true,
+  "displayName": "Jungle Gaming Local",
+  "sslRequired": "none",
+  "roles": {
+    "realm": [
+      { "name": "provider", "description": "Authenticated wagering provider" }
+    ]
+  },
+  "clientScopes": [
+    {
+      "name": "basic",
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "auth_time",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usersessionmodel-note-mapper",
+          "config": {
+            "user.session.note": "AUTH_TIME",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "auth_time",
+            "jsonType.label": "long"
+          }
+        },
+        {
+          "name": "sub",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-sub-mapper",
+          "config": {
+            "introspection.token.claim": "true",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "audience-jungle-api",
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "jungle-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "jungle-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "provider-identity",
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "provider-id-claim",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "username",
+            "claim.name": "provider_id",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "jungle-api",
+      "name": "Jungle Wagering API",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "bearerOnly": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    },
+    {
+      "clientId": "jungle-dev",
+      "name": "Jungle Local Development",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["http://localhost:3000/*", "http://127.0.0.1:3000/*"],
+      "webOrigins": ["http://localhost:3000", "http://127.0.0.1:3000"],
+      "defaultClientScopes": [
+        "basic",
+        "audience-jungle-api",
+        "provider-identity"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "provider-a",
+      "enabled": true,
+      "email": "provider-a@example.test",
+      "emailVerified": true,
+      "firstName": "Provider",
+      "lastName": "A",
+      "requiredActions": [],
+      "credentials": [
+        { "type": "password", "value": "provider-a", "temporary": false }
+      ],
+      "realmRoles": ["provider"]
+    }
+  ]
+}
