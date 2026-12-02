@@ -9,10 +9,12 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "LOG_LEVEL=silent bun test ./test/unit",
+    "test:integration": "LOG_LEVEL=silent bun test --timeout 60000 ./test/integration",
     "db:migrate": "bun src/infrastructure/database/migrate.ts up",
     "db:migrate:down": "bun src/infrastructure/database/migrate.ts down"
   },
   "dependencies": {
+    "@aws-sdk/client-sqs": "^3.850.0",
     "@mikro-orm/core": "^6.4.16",
     "@mikro-orm/postgresql": "^6.4.16",
     "@nestjs/common": "^11.1.3",
