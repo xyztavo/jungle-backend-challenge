@@ -9,6 +9,7 @@ import { DatabaseService } from "./infrastructure/database/database.service";
 import { PostgresUnitOfWork } from "./infrastructure/database/postgres-unit-of-work";
 import { WalletQueryService } from "./infrastructure/database/wallet-query.service";
 import { OutboxPublisherService } from "./infrastructure/messaging/outbox-publisher.service";
+import { PendingReferenceWorkerService } from "./infrastructure/messaging/pending-reference-worker.service";
 import { SqsService } from "./infrastructure/messaging/sqs.service";
 import { WagerConsumerService } from "./infrastructure/messaging/wager-consumer.service";
 import { MetricsService } from "./observability/metrics.service";
@@ -25,6 +26,7 @@ import { MetricsService } from "./observability/metrics.service";
     AuthGuard,
     WagerConsumerService,
     OutboxPublisherService,
+    PendingReferenceWorkerService,
   ],
 })
 export class AppModule {}
