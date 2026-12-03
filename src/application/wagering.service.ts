@@ -7,6 +7,7 @@ import { WagerTransaction, type WagerTransactionStatus } from "../domain/wager-t
 import { Wallet } from "../domain/wallet";
 import { describeError, logger } from "../observability/logger";
 import { Metric, MetricsService } from "../observability/metrics.service";
+import { addSpanAttributes, inChildSpan, inSpan } from "../observability/tracing";
 import {
   ExternalTransactionIdConflictError,
   IdempotencyKeyRequiredError,
@@ -96,7 +97,7 @@ export class WageringService {
       correlationId,
       inbox,
     };
-    return this.execute(command);
+    return inSpan("wager.submit", spanAttributesOf(command), () => this.execute(command));
   }
 
   private async execute(command: WagerCommand): Promise<WagerResult> {
@@ -124,8 +125,8 @@ export class WageringService {
 
     for (const { transactionId, walletId } of due) {
       try {
-        const transaction = await this.unitOfWork.run((repositories) =>
-          this.retryPendingReference(repositories, transactionId, walletId),
+        const transaction = await inSpan("wager.retry_pending_reference", { "wager.transaction_id": transactionId }, () =>
+          this.unitOfWork.run((repositories) => this.retryPendingReference(repositories, transactionId, walletId)),
         );
         if (transaction) {
           retried += 1;
@@ -202,7 +203,7 @@ export class WageringService {
 
   private async lockWallet(repositories: Repositories, walletId: string): Promise<Wallet> {
     const startedAt = performance.now();
-    const wallet = await repositories.wallets.lock(walletId);
+    const wallet = await inChildSpan("wallet.lock", { "wallet.id": walletId }, () => repositories.wallets.lock(walletId));
     this.metrics.observe(Metric.lockWait, (performance.now() - startedAt) / 1000);
     if (!wallet) throw new WalletNotFoundError();
     return wallet;
@@ -213,6 +214,13 @@ export class WageringService {
     this.metrics.observe(Metric.processingDuration, elapsedMs / 1000, { source });
     if (result.idempotentReplay) this.metrics.increment(Metric.duplicates, { source });
     else this.metrics.increment(Metric.transactions, { status: result.status });
+
+    addSpanAttributes({
+      "wager.transaction_id": result.transactionId,
+      "wager.status": result.status,
+      "wager.failure_code": result.failureCode,
+      "wager.idempotent_replay": result.idempotentReplay,
+    });
 
     logger.info("wager_transaction_handled", {
       correlationId: command.correlationId,
@@ -238,6 +246,16 @@ export class WageringService {
       attempts: transaction.referenceAttempts,
     });
   }
+}
+
+function spanAttributesOf({ request, correlationId, inbox }: WagerCommand) {
+  return {
+    "wager.kind": request.kind,
+    "wallet.id": request.walletId,
+    "provider.id": request.providerId,
+    "correlation.id": correlationId,
+    "messaging.message.id": inbox?.messageId,
+  };
 }
 
 function replayOf(original: WagerTransaction, payloadHash: string): WagerResult {

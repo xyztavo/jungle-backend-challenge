@@ -11,6 +11,7 @@ import { wagerQueueMessageSchema } from "../../application/requests";
 import { WageringService } from "../../application/wagering.service";
 import { describeError, logger } from "../../observability/logger";
 import { Metric, MetricsService } from "../../observability/metrics.service";
+import { inConsumerSpan } from "../../observability/tracing";
 import { decideFailureHandling } from "./failure-handling";
 import { SqsService } from "./sqs.service";
 import { workersEnabled } from "./workers-enabled";
@@ -50,7 +51,12 @@ export class WagerConsumerService implements OnApplicationBootstrap, OnModuleDes
   }
 
   handle(message: Message): Promise<void> {
-    return this.submitAndAcknowledge(message);
+    const attributes = {
+      "messaging.system": "aws_sqs",
+      "messaging.destination.name": this.sqs.config.wagerQueueUrl,
+      "messaging.message.id": message.MessageId,
+    };
+    return inConsumerSpan("wager.consume", traceCarrierOf(message), attributes, () => this.submitAndAcknowledge(message));
   }
 
   private async submitAndAcknowledge(message: Message): Promise<void> {
@@ -85,6 +91,7 @@ export class WagerConsumerService implements OnApplicationBootstrap, OnModuleDes
             WaitTimeSeconds: LONG_POLL_SECONDS,
             VisibilityTimeout: this.sqs.config.visibilityTimeoutSeconds,
             MessageSystemAttributeNames: ["ApproximateReceiveCount", "MessageGroupId"],
+            MessageAttributeNames: ["traceparent", "tracestate"],
           }),
           { abortSignal: this.stopPolling.signal },
         );
@@ -138,4 +145,12 @@ export class WagerConsumerService implements OnApplicationBootstrap, OnModuleDes
       new DeleteMessageCommand({ QueueUrl: this.sqs.config.wagerQueueUrl, ReceiptHandle: message.ReceiptHandle }),
     );
   }
+}
+
+function traceCarrierOf(message: Message): Record<string, string> {
+  const carrier: Record<string, string> = {};
+  for (const [name, attribute] of Object.entries(message.MessageAttributes ?? {})) {
+    if (attribute.StringValue) carrier[name] = attribute.StringValue;
+  }
+  return carrier;
 }

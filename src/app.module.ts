@@ -14,6 +14,7 @@ import { PendingReferenceWorkerService } from "./infrastructure/messaging/pendin
 import { SqsService } from "./infrastructure/messaging/sqs.service";
 import { WagerConsumerService } from "./infrastructure/messaging/wager-consumer.service";
 import { MetricsService } from "./observability/metrics.service";
+import { TracingLifecycle } from "./observability/tracing";
 
 @Module({
   controllers: [WalletsController, WageringController, HealthController, MetricsController],
@@ -28,6 +29,7 @@ import { MetricsService } from "./observability/metrics.service";
     WagerConsumerService,
     OutboxPublisherService,
     PendingReferenceWorkerService,
+    TracingLifecycle,
   ],
 })
 export class AppModule {}

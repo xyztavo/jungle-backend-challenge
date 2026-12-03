@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { type Repositories, UnitOfWork } from "../../application/ports";
 import { logger } from "../../observability/logger";
 import { Metric, MetricsService } from "../../observability/metrics.service";
+import { inChildSpan } from "../../observability/tracing";
 import { isLockConflict } from "../transient-failure";
 import { DatabaseService } from "./database.service";
 import { PostgresInboxRepository } from "./repositories/inbox.repository";
@@ -26,7 +27,9 @@ export class PostgresUnitOfWork extends UnitOfWork {
   async run<T>(work: (repositories: Repositories) => Promise<T>): Promise<T> {
     for (let attempt = 1; ; attempt++) {
       try {
-        return await this.runOnce(work);
+        return await inChildSpan("db.transaction", { "db.system": "postgresql", "db.transaction.attempt": attempt }, () =>
+          this.runOnce(work),
+        );
       } catch (error) {
         if (!isLockConflict(error)) throw error;
 

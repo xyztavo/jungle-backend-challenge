@@ -3,6 +3,7 @@ import { Injectable, type OnModuleDestroy, type OnApplicationBootstrap } from "@
 import type { OutboxMessage } from "../../domain/outbox-message";
 import { describeError, logger } from "../../observability/logger";
 import { Metric, MetricsService } from "../../observability/metrics.service";
+import { inSpan } from "../../observability/tracing";
 import { DatabaseService } from "../database/database.service";
 import { OutboxStore } from "../database/repositories/outbox.repository";
 import { type PublishableEvent, SqsService } from "./sqs.service";
@@ -52,7 +53,7 @@ export class OutboxPublisherService implements OnApplicationBootstrap, OnModuleD
   async publishBatch(): Promise<number> {
     const messages = await this.claim();
     if (messages.length > 0) {
-      await this.publish(messages);
+      await inSpan("outbox.publish", { "messaging.batch.message_count": messages.length }, () => this.publish(messages));
     }
     this.metrics.setGauge(Metric.outboxLag, await this.outbox.lagSeconds());
     return messages.length;
