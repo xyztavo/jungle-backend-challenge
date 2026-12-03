@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "LOG_LEVEL=silent bun test ./test/unit",
     "test:integration": "LOG_LEVEL=silent bun test --timeout 60000 ./test/integration",
+    "test:load": "LOG_LEVEL=silent bun test/load/load-test.ts",
     "db:migrate": "bun src/infrastructure/database/migrate.ts up",
     "db:migrate:down": "bun src/infrastructure/database/migrate.ts down"
   },
