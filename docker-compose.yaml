@@ -51,6 +51,33 @@ services:
       timeout: 3s
       retries: 20
 
+  app:
+    build: .
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://jungle:jungle@postgres:5432/jungle
+      SQS_ENDPOINT: http://localstack:4566
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      WAGER_QUEUE_URL: http://localstack:4566/000000000000/wager-transactions.fifo
+      WAGER_DLQ_URL: http://localstack:4566/000000000000/wager-transactions-dlq.fifo
+      WAGER_EVENTS_QUEUE_URL: http://localstack:4566/000000000000/wager-events.fifo
+      OIDC_ISSUER: http://localhost:8080/realms/jungle
+      OIDC_JWKS_URI: http://keycloak:8080/realms/jungle/protocol/openid-connect/certs
+      OIDC_AUDIENCE: jungle-api
+      LOG_LEVEL: info
+    ports:
+      - "127.0.0.1:3000:3000"
+    stop_grace_period: 30s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+
 volumes:
   postgres-data:
   localstack-data:

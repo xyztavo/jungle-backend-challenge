@@ -1,0 +1,5 @@
+node_modules
+dist
+volume
+.git
+.env
