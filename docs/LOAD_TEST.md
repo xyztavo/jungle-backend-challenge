@@ -46,9 +46,30 @@ Duas execuções seguidas na mesma máquina, com a configuração padrão:
 - A carteira quente recebe ~750 operações em 10 s, todas esperando o mesmo `SELECT ... FOR UPDATE`, e o p99 dela chega a 1,1 a 1,3 s. Ainda fica abaixo do `lock_timeout` de 5 s, por isso não houve retry. Com mais tráfego numa única wallet, o próximo passo seria agrupar operações da mesma wallet num só lock ou particionar o saldo.
 - Na primeira versão, o publisher da outbox enviava um evento por vez, e o lag chegou a 35 s: a carga gera ~1.000 eventos/s e o publisher não acompanhava. Trocamos para lotes de 100 linhas com `SendMessageBatch` (10 por chamada) e um único `UPDATE` para marcar os publicados. O lag máximo caiu para ~4 s e a fila esvazia em ~1 s depois da carga.
 
+## Teste via HTTP (k6)
+
+O teste acima mede o núcleo. Para medir o caminho completo (HTTP, validação do JWT, Nest e as 3 réplicas), existe `test/load/http-load.js`:
+
+```sh
+docker compose up --build -d
+bun run test:load:http
+```
+
+- O k6 roda em Docker com `--network host` e pega um token real no Keycloak, renovado a cada minuto.
+- Cria 100 carteiras normais e 1 carteira quente, depois envia 200 requisições por segundo durante 60 s com taxa de chegada constante. As requisições continuam chegando no mesmo ritmo mesmo que o servidor fique lento, então a fila de espera aparece na latência.
+- Usa a mesma mistura do teste do núcleo: 80% BET e 20% WIN, 15% na carteira quente e 5% de replays.
+- Cada requisição vai para uma réplica sorteada.
+- O resumo traz p50/p95/p99 separados por `wallet:normal` e `wallet:hot`.
+- O teste falha se mais de 1% das requisições falhar, se algum replay não devolver `idempotentReplay: true`, ou se o p99 passar de 1 s nas carteiras normais ou de 5 s na carteira quente.
+- Ajuste com `RATE`, `DURATION`, `WALLETS` e `BASE_URLS`.
+
+Com o profile `observability` ligado, o dashboard do Grafana mostra o teste acontecendo, inclusive o lag da outbox por réplica.
+
+Ainda não há resultados do k6 registrados.
+
 ## Limites do experimento
 
 - Banco, LocalStack e gerador de carga dividem a mesma máquina, então competem por CPU. Os números absolutos valem só como comparação entre versões.
-- O teste não passa por HTTP nem pela validação de JWT.
+- O teste do núcleo não passa por HTTP nem pela validação de JWT. Para isso existe o teste com k6.
 - LocalStack não reproduz a latência nem os limites de throughput do SQS real.
 - Foram 10 segundos de carga. Não testamos efeitos de longa duração, como crescimento das tabelas de inbox e outbox ou autovacuum.

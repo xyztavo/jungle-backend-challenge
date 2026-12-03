@@ -11,6 +11,7 @@
     "test": "LOG_LEVEL=silent bun test ./test/unit",
     "test:integration": "LOG_LEVEL=silent bun test --timeout 60000 ./test/integration",
     "test:load": "LOG_LEVEL=silent bun test/load/load-test.ts",
+    "test:load:http": "docker run --rm -i --network host -e RATE -e DURATION -e WALLETS -e BASE_URLS -e KEYCLOAK_URL -v \"$PWD/test/load:/scripts:ro\" grafana/k6:1.0.0 run /scripts/http-load.js",
     "db:migrate": "bun src/infrastructure/database/migrate.ts up",
     "db:migrate:down": "bun src/infrastructure/database/migrate.ts down"
   },
