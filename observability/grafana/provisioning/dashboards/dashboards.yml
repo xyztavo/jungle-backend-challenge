@@ -1,0 +1,9 @@
+apiVersion: 1
+
+providers:
+  - name: wagering
+    folder: Jungle
+    type: file
+    disableDeletion: true
+    options:
+      path: /var/lib/grafana/dashboards

@@ -1,0 +1,190 @@
+{
+  "uid": "jungle-wagering",
+  "title": "Jungle Wagering",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "tags": ["jungle"],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Réplicas ativas",
+      "gridPos": { "x": 0, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "count(up{job=\"wagering\"} == 1)" }]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Transações/s",
+      "gridPos": { "x": 4, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "reqps", "decimals": 1 } },
+      "targets": [{ "refId": "A", "expr": "sum(rate(wager_transactions_total[1m]))" }]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Outbox lag",
+      "gridPos": { "x": 8, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 10 },
+              { "color": "red", "value": 60 }
+            ]
+          }
+        }
+      },
+      "targets": [{ "refId": "A", "expr": "max(outbox_lag_seconds)" }]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Mensagens na DLQ (1h)",
+      "gridPos": { "x": 12, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        }
+      },
+      "targets": [{ "refId": "A", "expr": "sum(increase(wager_dead_letter_messages_total[1h]))" }]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Conflitos de lock (1h)",
+      "gridPos": { "x": 16, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 }
+            ]
+          }
+        }
+      },
+      "targets": [{ "refId": "A", "expr": "sum(increase(wallet_lock_conflicts_total[1h]))" }]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Divergências de reconciliação",
+      "gridPos": { "x": 20, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        }
+      },
+      "targets": [{ "refId": "A", "expr": "sum(wallet_reconciliation_mismatches_total)" }]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Transações por status",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "reqps" } },
+      "targets": [{ "refId": "A", "expr": "sum by (status) (rate(wager_transactions_total[1m]))", "legendFormat": "{{status}}" }]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Latência de processamento",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [
+        { "refId": "A", "expr": "histogram_quantile(0.5, sum by (le) (rate(wager_processing_duration_seconds_bucket[1m])))", "legendFormat": "p50" },
+        { "refId": "B", "expr": "histogram_quantile(0.95, sum by (le) (rate(wager_processing_duration_seconds_bucket[1m])))", "legendFormat": "p95" },
+        { "refId": "C", "expr": "histogram_quantile(0.99, sum by (le) (rate(wager_processing_duration_seconds_bucket[1m])))", "legendFormat": "p99" }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Espera pelo lock da carteira",
+      "gridPos": { "x": 0, "y": 12, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [
+        { "refId": "A", "expr": "histogram_quantile(0.5, sum by (le) (rate(wallet_lock_wait_seconds_bucket[1m])))", "legendFormat": "p50" },
+        { "refId": "B", "expr": "histogram_quantile(0.95, sum by (le) (rate(wallet_lock_wait_seconds_bucket[1m])))", "legendFormat": "p95" },
+        { "refId": "C", "expr": "histogram_quantile(0.99, sum by (le) (rate(wallet_lock_wait_seconds_bucket[1m])))", "legendFormat": "p99" }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Outbox lag por réplica",
+      "gridPos": { "x": 8, "y": 12, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [{ "refId": "A", "expr": "outbox_lag_seconds", "legendFormat": "{{instance}}" }]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Eventos publicados",
+      "gridPos": { "x": 16, "y": 12, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "ops" } },
+      "targets": [{ "refId": "A", "expr": "sum by (instance) (rate(outbox_published_total[1m]))", "legendFormat": "{{instance}}" }]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Retries por operação",
+      "gridPos": { "x": 0, "y": 20, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "ops" } },
+      "targets": [{ "refId": "A", "expr": "sum by (operation) (rate(wager_retries_total[1m]))", "legendFormat": "{{operation}}" }]
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Duplicatas detectadas",
+      "gridPos": { "x": 8, "y": 20, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "ops" } },
+      "targets": [{ "refId": "A", "expr": "sum by (source) (rate(wager_duplicate_requests_total[1m]))", "legendFormat": "{{source}}" }]
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "DLQ por motivo",
+      "gridPos": { "x": 16, "y": 20, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "ops" } },
+      "targets": [{ "refId": "A", "expr": "sum by (reason) (rate(wager_dead_letter_messages_total[5m]))", "legendFormat": "{{reason}}" }]
+    }
+  ]
+}
