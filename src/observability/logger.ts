@@ -1,3 +1,5 @@
+import { currentTraceId } from "./tracing";
+
 export interface LogFields {
   correlationId?: string;
   messageId?: string;
@@ -11,7 +13,7 @@ type Level = "info" | "warn" | "error";
 
 function write(level: Level, event: string, fields: LogFields = {}): void {
   if (process.env.LOG_LEVEL === "silent") return;
-  const line = JSON.stringify({ timestamp: new Date().toISOString(), level, event, ...fields });
+  const line = JSON.stringify({ timestamp: new Date().toISOString(), level, event, traceId: currentTraceId(), ...fields });
   if (level === "error") console.error(line);
   else console.log(line);
 }
