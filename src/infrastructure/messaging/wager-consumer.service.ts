@@ -13,6 +13,7 @@ import { describeError, logger } from "../../observability/logger";
 import { Metric, MetricsService } from "../../observability/metrics.service";
 import { decideFailureHandling } from "./failure-handling";
 import { SqsService } from "./sqs.service";
+import { workersEnabled } from "./workers-enabled";
 
 export const CONSUMER_NAME = "wager-transaction-consumer";
 const LONG_POLL_SECONDS = 10;
@@ -30,7 +31,7 @@ export class WagerConsumerService implements OnApplicationBootstrap, OnModuleDes
   ) {}
 
   onApplicationBootstrap(): void {
-    this.start();
+    if (workersEnabled()) this.start();
   }
 
   async onModuleDestroy(): Promise<void> {

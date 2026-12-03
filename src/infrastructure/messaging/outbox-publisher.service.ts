@@ -6,6 +6,7 @@ import { Metric, MetricsService } from "../../observability/metrics.service";
 import { DatabaseService } from "../database/database.service";
 import { OutboxStore } from "../database/repositories/outbox.repository";
 import { type PublishableEvent, SqsService } from "./sqs.service";
+import { workersEnabled } from "./workers-enabled";
 
 const BATCH_SIZE = 100;
 const LEASE_SECONDS = 60;
@@ -27,7 +28,7 @@ export class OutboxPublisherService implements OnApplicationBootstrap, OnModuleD
   }
 
   onApplicationBootstrap(): void {
-    this.start();
+    if (workersEnabled()) this.start();
   }
 
   async onModuleDestroy(): Promise<void> {

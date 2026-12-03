@@ -68,7 +68,9 @@ services:
       OIDC_AUDIENCE: jungle-api
       LOG_LEVEL: info
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:3000-3002:3000"
+    deploy:
+      replicas: ${APP_REPLICAS:-3}
     stop_grace_period: 30s
     depends_on:
       postgres:

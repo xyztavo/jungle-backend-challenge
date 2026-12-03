@@ -2,6 +2,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { Injectable, type OnModuleDestroy, type OnApplicationBootstrap } from "@nestjs/common";
 import { WageringService } from "../../application/wagering.service";
 import { describeError, logger } from "../../observability/logger";
+import { workersEnabled } from "./workers-enabled";
 
 const POLL_INTERVAL_MS = 1000;
 
@@ -13,6 +14,7 @@ export class PendingReferenceWorkerService implements OnApplicationBootstrap, On
   constructor(private readonly wagering: WageringService) {}
 
   onApplicationBootstrap(): void {
+    if (!workersEnabled()) return;
     this.running = true;
     this.loop = this.run();
   }
