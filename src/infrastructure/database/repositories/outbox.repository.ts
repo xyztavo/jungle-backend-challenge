@@ -14,7 +14,7 @@ export class PostgresOutboxRepository implements OutboxRepository {
       id: message.id,
       aggregateId: message.aggregateId,
       eventType: message.eventType,
-      payload: message.payload,
+      payload: structuredClone(message.payload),
       occurredAt: message.occurredAt,
       attempts: message.attempts,
     });
