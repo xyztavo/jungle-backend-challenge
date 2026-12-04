@@ -179,7 +179,8 @@ describeWithDatabaseAndSqs("HTTP API", () => {
   test("the OpenAPI document and Swagger UI are public", async () => {
     const spec = await fetch(`${baseUrl}/docs-json`);
     expect(spec.status).toBe(200);
-    expect(Object.keys((await spec.json()).paths)).toContain("/wagering/transactions");
+    const document = (await spec.json()) as { paths: Record<string, unknown> };
+    expect(Object.keys(document.paths)).toContain("/wagering/transactions");
 
     const ui = await fetch(`${baseUrl}/docs`);
     expect(ui.status).toBe(200);
